@@ -5,44 +5,29 @@ import testData from "./data/testData.json";
 
 const Dashboard = () => {
   const [satellite, setSatellite] = useState("");
-  const [time, setTime] = useState("");
   const [filteredData, setFilteredData] = useState([]);
 
-  // Extract unique satellite names
-  const satellites = Array.from(new Set(testData.map(d => d.satellite_id)));
+  const satellites = Array.from(new Set(testData.map((d) => d.satellite_id)));
 
-  // Filter data when satellite or time changes
   useEffect(() => {
     let data = testData;
-
-    if (satellite) {
-      data = data.filter(d => d.satellite_id === satellite);
-    }
-
-    if (time) {
-      // Keep only exact matches (you could improve to nearest timestamp)
-      data = data.filter(d => d.timestamp.includes(time));
-    }
-
+    if (satellite) data = data.filter((d) => d.satellite_id === satellite);
     setFilteredData(data);
-  }, [satellite, time]);
+  }, [satellite]);
 
-  // Get latest values for cards
   const latest = filteredData[filteredData.length - 1] || {};
   const orbitError = latest.pos_error_m || 0;
   const clockError = latest.clock_error_ns || 0;
 
-  // Prepare chart data
   const orbitData = {
-    labels: filteredData.map(d => d.timestamp),
+    labels: filteredData.map((d) => d.timestamp),
     datasets: [
       {
         label: "Orbit Error",
-        data: filteredData.map(d => d.pos_error_m),
-        fill: false,
+        data: filteredData.map((d) => d.pos_error_m),
         borderColor: "#facc15",
         backgroundColor: "#facc15",
-        tension: 0.2,
+        tension: 0.3,
         pointRadius: 4,
         pointHoverRadius: 6,
       },
@@ -50,15 +35,14 @@ const Dashboard = () => {
   };
 
   const clockData = {
-    labels: filteredData.map(d => d.timestamp),
+    labels: filteredData.map((d) => d.timestamp),
     datasets: [
       {
         label: "Clock Error",
-        data: filteredData.map(d => d.clock_error_ns),
-        fill: false,
+        data: filteredData.map((d) => d.clock_error_ns),
         borderColor: "#3b82f6",
         backgroundColor: "#3b82f6",
-        tension: 0.2,
+        tension: 0.3,
         pointRadius: 4,
         pointHoverRadius: 6,
       },
@@ -66,7 +50,24 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black via-gray-900 to-black text-white relative overflow-hidden">
+    <div className="min-h-screen text-white relative overflow-hidden">
+      {/* Video background */}
+      <video
+        className="video-bg"
+        autoPlay
+        muted
+        loop
+        playsInline
+        poster="/space-poster.jpg" // optional fallback image
+      >
+        <source src="/dashboard4.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+
+      {/* Dark overlay for readability */}
+      <div className="video-overlay"></div>
+
+      {/* Twinkling stars */}
       {Array.from({ length: 50 }).map((_, i) => (
         <div
           key={i}
@@ -81,15 +82,16 @@ const Dashboard = () => {
         ></div>
       ))}
 
-      <div className="container mx-auto p-8">
-        <h1 className="text-4xl font-bold mb-6 text-yellow-400">
+      <div className="container mx-auto p-8 relative z-10">
+        {/* Page title */}
+        <h1 className="text-5xl font-extrabold mb-8 text-yellow-400 text-center drop-shadow-[0_0_15px_rgba(250,204,21,0.8)]">
           GNSS Dashboard
         </h1>
 
-        {/* Satellite & Time Selection */}
-        <div className="flex gap-4 mb-6 flex-wrap">
+        {/* Filters */}
+        <div className="flex gap-4 mb-8 flex-wrap justify-center">
           <select
-            className="p-2 rounded bg-gray-800 text-white border border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
+            className="p-3 rounded bg-gray-800 text-white border border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
             value={satellite}
             onChange={(e) => setSatellite(e.target.value)}
           >
@@ -100,43 +102,32 @@ const Dashboard = () => {
               </option>
             ))}
           </select>
-
-          <input
-            type="datetime-local"
-            className="p-2 rounded bg-gray-800 text-white border border-yellow-400 focus:outline-none focus:ring-2 focus:ring-yellow-400"
-            value={time}
-            onChange={(e) => setTime(e.target.value)}
-          />
         </div>
 
         {/* Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
-          <div className="bg-gray-800 p-4 rounded-lg shadow-xl text-center hover:scale-105 transition-transform duration-300">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+          <div className="bg-gray-800 p-6 rounded-lg shadow-xl text-center hover:scale-105 hover:shadow-yellow-400/40 transition-transform duration-300">
             <p className="font-semibold text-yellow-400">Satellite</p>
             <p className="text-lg">{satellite || "-"}</p>
           </div>
-          <div className="bg-gray-800 p-4 rounded-lg shadow-xl text-center hover:scale-105 transition-transform duration-300">
-            <p className="font-semibold text-yellow-400">Time</p>
-            <p className="text-lg">{time || "-"}</p>
-          </div>
-          <div className="bg-gray-800 p-4 rounded-lg shadow-xl text-center hover:scale-105 transition-transform duration-300">
+          <div className="bg-gray-800 p-6 rounded-lg shadow-xl text-center hover:scale-105 hover:shadow-yellow-400/40 transition-transform duration-300">
             <p className="font-semibold text-yellow-400">Orbit Error</p>
             <p className="text-lg">{orbitError.toFixed(3)}</p>
           </div>
-          <div className="bg-gray-800 p-4 rounded-lg shadow-xl text-center hover:scale-105 transition-transform duration-300">
+          <div className="bg-gray-800 p-6 rounded-lg shadow-xl text-center hover:scale-105 hover:shadow-yellow-400/40 transition-transform duration-300">
             <p className="font-semibold text-yellow-400">Clock Error</p>
             <p className="text-lg">{clockError.toFixed(3)}</p>
           </div>
         </div>
 
         {/* Graphs */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-gray-800 p-4 rounded-lg shadow-xl">
-            <h2 className="font-semibold mb-2 text-yellow-400">Orbit Error</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-gray-800 p-6 rounded-lg shadow-xl">
+            <h2 className="font-semibold mb-3 text-yellow-400">Orbit Error</h2>
             <Line data={orbitData} />
           </div>
-          <div className="bg-gray-800 p-4 rounded-lg shadow-xl">
-            <h2 className="font-semibold mb-2 text-yellow-400">Clock Error</h2>
+          <div className="bg-gray-800 p-6 rounded-lg shadow-xl">
+            <h2 className="font-semibold mb-3 text-yellow-400">Clock Error</h2>
             <Line data={clockData} />
           </div>
         </div>
